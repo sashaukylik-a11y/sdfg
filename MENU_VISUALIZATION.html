@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obsidian Mod - Menus Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e11 0%, #151a1f 100%);
+            color: #e0e4e6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #6666ff, #44ddff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6a7e85;
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .menu-panel {
+            background: #1e2327;
+            border: 1px solid #2f3b3f;
+            border-top: 3px solid;
+            border-image: linear-gradient(90deg, #22aadd, #44ffee) 1;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .menu-header {
+            background: #1a1f22;
+            padding: 12px;
+            border-bottom: 1px solid #2a3338;
+        }
+
+        .menu-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #88ddff;
+            margin-bottom: 4px;
+        }
+
+        .menu-subtitle {
+            font-size: 12px;
+            color: #6a7e85;
+        }
+
+        .menu-content {
+            padding: 0;
+        }
+
+        .menu-row {
+            padding: 12px;
+            border-bottom: 1px solid #2a3338;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .menu-row:hover {
+            background: #252d31;
+        }
+
+        .menu-row.enabled {
+            background: #202a2e;
+            border-left: 2px solid #22aadd;
+            padding-left: 10px;
+        }
+
+        .menu-row:last-child {
+            border-bottom: none;
+        }
+
+        .row-label {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .row-main {
+            font-size: 14px;
+            color: #e0e4e6;
+        }
+
+        .row-sub {
+            font-size: 12px;
+            color: #6a7e85;
+        }
+
+        .row-badge {
+            background: #1a2024;
+            border: 1px solid #3a4548;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            color: #44ccff;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .checkbox {
+            width: 12px;
+            height: 14px;
+            background: #1a2124;
+            border: 1px solid #3a4548;
+            margin-left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkbox.on {
+            background: #22aadd;
+            color: white;
+        }
+
+        /* Dropdown styles */
+        .dropdown-item {
+            background: #1e2327;
+            padding: 10px 12px;
+            border-left: 2px solid #44ffee;
+            margin: 5px 0;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .dropdown-item.selected {
+            background: #202a2e;
+            color: #44ddff;
+        }
+
+        /* Section header */
+        .section-header {
+            background: #1a1f22;
+            padding: 8px 12px;
+            border-bottom: 1px solid #3a4548;
+            font-size: 11px;
+            color: #44ddff;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Input field */
+        .input-field {
+            background: #1a2124;
+            border: 1px solid #3a4548;
+            color: #44ddff;
+            padding: 6px 8px;
+            margin: 8px 12px;
+            width: calc(100% - 28px);
+            font-size: 12px;
+            border-radius: 2px;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 8px;
+            padding: 8px 12px;
+        }
+
+        .button {
+            flex: 1;
+            background: #1a2024;
+            border: 1px solid #2a3338;
+            color: #e0e4e6;
+            padding: 6px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .button:hover {
+            background: #252d31;
+        }
+
+        .button.active {
+            background: #202a2e;
+            color: #44ddff;
+            border-color: #44ddff;
+        }
+
+        /* Main menu */
+        .main-menu {
+            margin-bottom: 30px;
+        }
+
+        /* Info box */
+        .info-box {
+            background: #1a1f22;
+            border-left: 3px solid #44ffee;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 3px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #44ddff;
+        }
+
+        /* Features list */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: #1a1f22;
+            border: 1px solid #2f3b3f;
+            padding: 15px;
+            border-radius: 3px;
+        }
+
+        .feature-title {
+            color: #44ddff;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .feature-desc {
+            color: #6a7e85;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #3a4548, transparent);
+            margin: 20px 0;
+        }
+
+        code {
+            background: #1a2024;
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-family: 'Courier New', monospace;
+            color: #44ffee;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #6a7e85;
+            font-size: 12px;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #2a3338;
+        }
+
+        @media (max-width: 768px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        .highlight {
+            background: rgba(68, 255, 238, 0.1);
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 OBSIDIAN MOD - МЕНЮ И ИНТЕРФЕЙС</h1>
+        <p class="subtitle">Визуализация интерфейса Obsidian Mod с Aim Assist (CHH3TT555)</p>
+
+        <div class="info-box">
+            <strong>ℹ️ Информация:</strong> Это визуализация всех меню мода Obsidian с новым модулем Aim Assist. 
+            Интерфейс выполнен в стиле Meteor Client с точной копией цветовой схемы и компоновки.
+        </div>
+
+        <!-- MAIN MENU -->
+        <div class="main-menu">
+            <h2 style="color: #88ddff; margin-bottom: 15px;">📋 ГЛАВНОЕ МЕНЮ (Obsidian)</h2>
+            <div class="menu-panel">
+                <div class="menu-header">
+                    <div class="menu-title">OBSIDIAN</div>
+                    <div class="menu-subtitle">B = меню   N = зелья</div>
+                </div>
+                <div class="menu-content">
+                    <div class="menu-row">
+                        <div class="row-label">
+                            <div class="row-main">Shield Status</div>
+                            <div class="row-sub">статус щита</div>
+                        </div>
+                        <div class="checkbox"></div>
+                    </div>
+                    <div class="menu-row">
+                        <div class="row-label">
+                            <div class="row-main">Durability Tooltip</div>
+                            <div class="row-sub">прочность</div>
+                        </div>
+                        <div class="checkbox"></div>
+                    </div>
+                    <div class="menu-row">
+                        <div class="row-label">
+                            <div class="row-main">Auto Exp</div>
+                            <div class="row-sub">опыт</div>
+                        </div>
+                        <div class="checkbox"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- AUTO CLICKER & AIM ASSIST SECTION -->
+        <h2 style="color: #88ddff; margin-bottom: 15px;">🖱️ МОДУЛИ КЛИКА И НАВЕДЕНИЯ</h2>
+        <div class="menu-grid">
+            <!-- AUTO CLICKER -->
+            <div class="menu-panel">
+                <div class="menu-header">
+                    <div class="menu-title">AUTO CLICKER</div>
+                    <div class="menu-subtitle">автоматические клики</div>
+                </div>
+                <div class="menu-content">
+                    <div class="menu-row enabled">
+                        <div class="row-label">
+                            <div class="row-main">Включён</div>
+                            <div class="row-sub">кликает по биндингу</div>
+                        </div>
+                        <div class="checkbox on">✓</div>
+                    </div>
+                    <div class="menu-row enabled">
+                        <div class="row-label">
+                            <div class="row-main">Клавиша: L</div>
+                            <div class="row-sub">кнопка активации</div>
+                        </div>
+                        <div class="checkbox on">✓</div>
+                    </div>
+                    <div class="section-header">РЕЖИМЫ КЛИКА</div>
+                    <div class="button-group">
+                        <button class="button active">LMB</button>
+                        <button class="button">RMB</button>
+                    </div>
+                    <div class="section-header">СКОРОСТЬ</div>
+                    <div class="button-group">
+                        <button class="button">MS</button>
+                        <button class="button active">CPS</button>
+                    </div>
+                    <div style="padding: 8px 12px;">
+                        <input type="number" class="input-field" value="20" placeholder="CPS">
+                        <div style="font-size: 12px; color: #6a7e85; margin-top: 4px;">20 клик/сек</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AIM ASSIST (CHH3TT555) -->
+            <div class="menu-panel">
+                <div class="menu-header">
+                    <div class="menu-title">AIM ASSIST</div>
+                    <div class="menu-subtitle">CHH3TT555 меню</div>
+                </div>
+                <div class="menu-content">
+                    <div class="menu-row enabled">
+                        <div class="row-label">
+                            <div class="row-main">Включён</div>
+                            <div class="row-sub">аимстер активен</div>
+                        </div>
+                        <div class="checkbox on">✓</div>
+                    </div>
+                    <div class="menu-row enabled">
+                        <div class="row-label">
+                            <div class="row-main">Клавиша: LALT</div>
+                            <div class="row-sub">активация AIM ASSIST</div>
+                        </div>
+                        <div class="checkbox on">✓</div>
+                    </div>
+                    <div class="section-header">РЕЖИМ АИМА</div>
+                    <div class="dropdown-item selected">→ Один (Single)</div>
+                    <div class="dropdown-item">Все</div>
+                    <div class="section-header">ЦЕЛЬ</div>
+                    <div class="dropdown-item selected">→ Голова</div>
+                    <div class="dropdown-item">Грудь</div>
+                    <div class="dropdown-item">Ноги</div>
+                    <div class="dropdown-item">Все</div>
+                    <div class="section-header">УГОЛ</div>
+                    <div class="dropdown-item selected">→ По умолчанию (ПЗ)</div>
+                    <div class="dropdown-item">180 градусов</div>
+                    <div class="dropdown-item">360 градусов</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- AIM ASSIST DETAILED -->
+        <h2 style="color: #88ddff; margin-bottom: 15px;">⚙️ ДЕТАЛЬНОЕ МЕНЮ AIM ASSIST</h2>
+        <div class="menu-panel" style="max-width: 100%;">
+            <div class="menu-header">
+                <div class="menu-title">AIM ASSIST - ПОЛНАЯ НАСТРОЙКА</div>
+                <div class="menu-subtitle">CHH3TT555 меню - все опции</div>
+            </div>
+            <div class="menu-content">
+                <div class="menu-row enabled">
+                    <div class="row-label">
+                        <div class="row-main">ВКЛЮЧЁН</div>
+                        <div class="row-sub">аимстер активен и готов к использованию</div>
+                    </div>
+                    <div class="checkbox on">✓</div>
+                </div>
+
+                <div class="menu-row">
+                    <div class="row-label">
+                        <div class="row-main">Клавиша: LALT</div>
+                        <div class="row-sub">активация/деактивация по нажатию</div>
+                    </div>
+                    <div style="color: #44ddff; font-size: 12px;">🔧</div>
+                </div>
+
+                <div class="section-header">РЕЖИМ АИМА</div>
+                <div class="menu-row">
+                    <div class="row-label">
+                        <div class="row-main">Один (Single)</div>
+                        <div class="row-sub">аимится только на одного человека</div>
+                    </div>
+                    <div class="row-badge">▼</div>
+                </div>
+
+                <div class="section-header">ТОЧКА АИМА</div>
+                <div class="menu-row">
+                    <div class="row-label">
+                        <div class="row-main">Голова</div>
+                        <div class="row-sub">наведение на голову</div>
+                    </div>
+                    <div class="row-badge">▼</div>
+                </div>
+
+                <div class="section-header">УГОЛ ОБЗОРА</div>
+                <div class="menu-row">
+                    <div class="row-label">
+                        <div class="row-main">По умолчанию</div>
+                        <div class="row-sub">только в поле зрения игрока</div>
+                    </div>
+                    <div class="row-badge">▼</div>
+                </div>
+
+                <div class="section-header">ДАЛЬНОСТЬ АТАКИ</div>
+                <div class="menu-row">
+                    <div class="row-label">
+                        <div class="row-main">Default (Стандартная)</div>
+                        <div class="row-sub">узнай дефолтную дистанцию</div>
+                    </div>
+                    <div class="button" style="width: 80px;">Default</div>
+                </div>
+                <div class="menu-row">
+                    <div class="row-label">
+                        <div class="row-main">Дальность: 32 блока</div>
+                        <div class="row-sub">текущее значение дальности</div>
+                    </div>
+                </div>
+                <div style="padding: 8px 12px;">
+                    <input type="range" min="1" max="128" value="32" style="width: 100%; cursor: pointer;">
+                    <div style="font-size: 12px; color: #6a7e85; margin-top: 6px; display: flex; justify-content: space-between;">
+                        <span>1 блок</span>
+                        <strong style="color: #44ddff;">32 блока</strong>
+                        <span>128 блоков</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- FEATURES -->
+        <h2 style="color: #88ddff; margin-bottom: 15px;">✨ ВОЗМОЖНОСТИ AIM ASSIST</h2>
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-title">🎯 Режим Single</div>
+                <div class="feature-desc">
+                    Аимстер зафиксирует одного игрока и будет наводиться только на него до конца боя или пока он не выйдет из зоны атаки.
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">👥 Режим All</div>
+                <div class="feature-desc">
+                    Автоматический поиск ближайшего противника каждый тик для быстрого переключения между целями.
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">🔄 Плавное наведение</div>
+                <div class="feature-desc">
+                    Естественное движение камеры по телу противника без резких рывков. Поддерживает анимацию боббинга.
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">🎯 Точки аима</div>
+                <div class="feature-desc">
+                    Выбор наведения: голова, грудь, ноги или плавное движение по всему телу в реальном времени.
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">📏 Контроль дальности</div>
+                <div class="feature-desc">
+                    Регулируемая дальность атаки: от 1 до 128 блоков с кнопкой Default для сброса на стандартное значение.
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">👁️ Углы обзора</div>
+                <div class="feature-desc">
+                    Три режима: по умолчанию (поле зрения), 180° (полный разворот), 360° (полный круг).
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">⌨️ Кастомный бинд</div>
+                <div class="feature-desc">
+                    Установите любую клавишу для включения/выключения Aim Assist во время боя.
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">🔊 Звуковые эффекты</div>
+                <div class="feature-desc">
+                    Характерные звуки при включении (tralaleo tralala) и отключении (tung tung tung sahur).
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- KEYBINDS INFO -->
+        <div class="info-box">
+            <strong>⌨️ Управление:</strong><br>
+            • Нажмите <code>B</code> - открыть главное меню Obsidian<br>
+            • Нажмите <code>LALT</code> - включить/выключить Aim Assist (по умолчанию)<br>
+            • В меню Aim Assist можно изменить бинд на любую другую клавишу<br>
+            • При нажатии <code>X</code> Aim Assist выключится как и Auto Attack<br>
+            • Scroll Mouse - изменение дальности атаки в меню
+        </div>
+
+        <div class="info-box">
+            <strong>🎮 Функционал в игре:</strong><br>
+            • <span class="highlight">Single режим:</span> выбрав цель, аимстер будет следить только за ней<br>
+            • <span class="highlight">Плавное наведение:</span> камера поворачивается естественно, без телепортации<br>
+            • <span class="highlight">Точка поражения:</span> выбор части тела для более точного наведения<br>
+            • <span class="highlight">FOV контроль:</span> аимстер работает только если цель видна игроком<br>
+            • <span class="highlight">Дальность:</span> автоматическая проверка расстояния до цели
+        </div>
+
+        <div class="info-box" style="border-left-color: #22aadd;">
+            <strong>🔧 Интеграция с Auto Clicker:</strong><br>
+            Aim Assist работает отлично с Auto Clicker - один наводит камеру, другой автоматически кликает. 
+            Оба модуля управляются отдельными кнопками для максимальной гибкости.
+        </div>
+
+        <!-- MENU NAVIGATION -->
+        <div class="divider"></div>
+        <h2 style="color: #88ddff; margin-bottom: 15px;">🗺️ НАВИГАЦИЯ ПО МЕНЮ</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+            <div style="background: #1a1f22; padding: 15px; border-radius: 3px; border-left: 3px solid #44ffee;">
+                <div style="color: #44ddff; font-weight: bold; margin-bottom: 10px;">1️⃣ Главное меню</div>
+                <div style="font-size: 12px; color: #6a7e85; line-height: 1.6;">
+                    Нажмите <code>B</code> или откройте модуль Obsidian. 
+                    Здесь вы видите все основные модули, включая Auto Clicker и Aim Assist.
+                </div>
+            </div>
+            <div style="background: #1a1f22; padding: 15px; border-radius: 3px; border-left: 3px solid #44ffee;">
+                <div style="color: #44ddff; font-weight: bold; margin-bottom: 10px;">2️⃣ Auto Clicker меню</div>
+                <div style="font-size: 12px; color: #6a7e85; line-height: 1.6;">
+                    Кликните на строку Auto Clicker в главном меню. 
+                    Настройте скорость кликов в CPS или MS.
+                </div>
+            </div>
+            <div style="background: #1a1f22; padding: 15px; border-radius: 3px; border-left: 3px solid #44ffee;">
+                <div style="color: #44ddff; font-weight: bold; margin-bottom: 10px;">3️⃣ Aim Assist меню</div>
+                <div style="font-size: 12px; color: #6a7e85; line-height: 1.6;">
+                    Кликните на строку Aim Assist (CHH3TT555) в главном меню. 
+                    Выберите режим, точку аима, угол обзора и дальность.
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- TECHNICAL INFO -->
+        <h2 style="color: #88ddff; margin-bottom: 15px;">⚙️ ТЕХНИЧЕСКАЯ ИНФОРМАЦИЯ</h2>
+        <div class="info-box">
+            <strong>Классы:</strong><br>
+            • <code>AimAssistState.java</code> - управление состоянием аимстера<br>
+            • <code>AimAssistScreen.java</code> - UI меню настроек<br>
+            • <code>AimAssistLogic.java</code> - логика наведения и поиска целей<br>
+            • <code>AimAssistTickMixin.java</code> - интеграция в игровой цикл<br>
+            • <code>AimAssistKeyMixin.java</code> - обработка нажатий клавиш<br>
+            <br>
+            <strong>Особенности реализации:</strong><br>
+            • Работает с ClientPlayerEntity каждый тик<br>
+            • Поддерживает плавное наведение (lerp)<br>
+            • Проверяет видимость целей (поле зрения)<br>
+            • Дальность регулируется от 1 до 128 блоков<br>
+            • Интегрируется с существующей системой бинда из AutoClicker
+        </div>
+
+        <div class="footer">
+            <p>🎮 Obsidian Mod v1.0 | Aim Assist (CHH3TT555) | Meteor Client Style UI</p>
+            <p style="margin-top: 8px; font-size: 11px;">Все цвета, стили и компоновка — точная копия стиля Meteor Client</p>
+        </div>
+    </div>
+</body>
+</html>

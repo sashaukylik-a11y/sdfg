@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "obsidian",
+	"version": "7.0.0",
+	"name": "Obsidian",
+	"description": "-",
+	"authors": [
+		"Obsidian"
+	],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.obsidian.obsidian.Obsidian"
+		],
+		"fabric-datagen": [
+			"net.obsidian.obsidian.ObsidianDataGenerator"
+		],
+		"client": [
+			"net.obsidian.obsidian.ObsidianClient"
+		]
+	},
+	"mixins": [
+		"obsidian.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.18.5",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
